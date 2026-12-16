@@ -5,16 +5,35 @@ You can attach to the running session to see what it is doing or ask a separate 
 
 ## Install
 
+### 1. Check the prerequisites
+
+- Install [Pi](https://pi.dev/) and Git, and configure a model in Pi.
+- Use Node.js 22.19+ with `node:sqlite` on a Unix-like system with `ps` and `/usr/bin/env`.
+- For interactive workers inside Herdr, make sure `hc` is on your `PATH`.
+- For other terminals, including standalone Ghostty and iTerm2, install `tmux` (on macOS, `brew install tmux`).
+
+Tested on macOS with Pi 1.10.0.
+
+### 2. Install from GitHub
+
+If you previously copied `peer-sessions/` or `reviewer-session.ts` into `~/.pi/agent/extensions/`, move that copy outside the extensions directory first so Pi loads the extension only once.
+Leave `~/.pi/agent/peer-sessions.db` in place.
+
+Run these commands in a terminal on each machine where you use Pi:
+
 ```sh
 pi install git:github.com/chenzhihao/pi-extensions
+pi list
 ```
 
-Run `/reload` in any open Pi sessions.
-If you previously copied `peer-sessions/` or `reviewer-session.ts` into `~/.pi/agent/extensions/`, move that copy outside the extensions directory before installing to avoid loading it twice.
+The package should appear under `User packages`, making it available across projects on that machine.
+You do not need to clone the repository or run `npm install` yourself.
 
-You need Pi, Node.js 22.19+ with `node:sqlite`, a configured model and a Unix-like system with `ps` and `/usr/bin/env`.
-For interactive workers, Pi uses Herdr Core (`hc`) inside Herdr and `tmux` elsewhere, including standalone Ghostty and iTerm2.
-Tested on macOS with Pi 1.10.0.
+### 3. Verify the extension loaded
+
+Start Pi or run `/reload` in an existing Pi session.
+Type `/peer-review` and check that Pi offers the command in autocomplete.
+To try an interactive worker, use the example below.
 
 ## Start a worker
 
@@ -55,8 +74,13 @@ The reviewer still has shell access, so use this extension only with trusted pee
 
 ## Update or remove
 
-`pi update --extensions` updates all configured extensions.
-To remove this package:
+To update all configured extensions, including this one, run:
+
+```sh
+pi update --extensions
+```
+
+To remove just this package:
 
 ```sh
 pi remove git:github.com/chenzhihao/pi-extensions
