@@ -1,18 +1,12 @@
 {
-  "name": "pi-peer-sessions",
+  "name": "pi-extensions",
   "version": "0.1.0",
   "private": true,
-  "description": "Attachable Pi sessions, local messaging and a reviewer workflow for Herdr or tmux",
+  "description": "A collection of extensions for the Pi coding agent",
   "keywords": ["pi-package"],
-  "files": [
-    "src/index.ts",
-    "src/mailbox.ts",
-    "src/sessions.ts",
-    "src/terminal.ts",
-    "src/workflows/reviewer.ts"
-  ],
+  "files": ["extensions/"],
   "pi": {
-    "extensions": ["./src/index.ts"]
+    "extensions": ["extensions/*/index.ts"]
   },
   "engines": {
     "node": ">=22.19.0"
