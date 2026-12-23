@@ -153,7 +153,7 @@ function sessionIdOf(file: string): string {
 	}
 }
 
-export async function openSession(pi: ExtensionAPI, ctx: ExtensionContext, session: string, options: LaunchOptions): Promise<{ attach?: string; viewer?: string }> {
+export async function openSession(pi: ExtensionAPI, ctx: ExtensionContext, session: string, options: LaunchOptions): Promise<{ attach?: string; helper?: boolean }> {
 	const reservation = claim(session, "turn");
 	if (!reservation) {
 		const owner = readOwner(session);
@@ -161,7 +161,7 @@ export async function openSession(pi: ExtensionAPI, ctx: ExtensionContext, sessi
 		throw new Error(`session ${session} is busy; try again later`);
 	}
 	try {
-		const { attach, viewer } = await launchTerminal(pi, ctx, reservation, options);
+		const { attach, helper } = await launchTerminal(pi, ctx, reservation, options);
 		// A detached launcher can succeed even when Pi exits during startup or is waiting for trust.
 		const ready = store().prepare("SELECT 1 FROM hold WHERE session = ? AND kind = 'open'");
 		const started = Date.now();
@@ -174,7 +174,7 @@ export async function openSession(pi: ExtensionAPI, ctx: ExtensionContext, sessi
 			}
 			if (ready.get(session)) {
 				const owner = readOwner(session);
-				if (owner?.kind === "open") return { attach: owner.attach ?? attach, viewer };
+				if (owner?.kind === "open") return { attach: owner.attach ?? attach, helper };
 				break;
 			}
 		}
@@ -322,10 +322,10 @@ export function registerSessions(pi: ExtensionAPI, mailbox: SessionMailbox, poli
 			if (model) args.push("--model", model);
 			if (typeof params.thinking === "string") args.push("--thinking", params.thinking);
 			if (params.name) args.push("--name", params.name);
-			const { attach, viewer } = await openSession(pi, ctx, session, { args, signal, cwd, title: params.name });
+			const { attach, helper } = await openSession(pi, ctx, session, { args, signal, cwd });
 			if (params.message?.trim()) mailbox.post(session, self, params.message);
-			const text = [`Pi session: ${session}`, ...terminalInstructions(attach, viewer)].join("\n");
-			return { content: [{ type: "text", text }], details: { session, attach, viewer } };
+			const text = [`Pi session: ${session}`, ...terminalInstructions(attach, helper)].join("\n");
+			return { content: [{ type: "text", text }], details: { session, attach, helper } };
 		},
 	});
 }

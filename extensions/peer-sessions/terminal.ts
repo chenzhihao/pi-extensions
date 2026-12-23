@@ -18,8 +18,8 @@ export function currentTerminal(): string | undefined {
 	if (result.status === 0 && name && /^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(name)) return `tmux attach -t ${name}`;
 }
 
-export function terminalInstructions(attach?: string, viewer?: string): string[] {
-	const lines = viewer ? [`Herdr viewer: ${viewer}. Close the View tab, not the worker.`] : [];
+export function terminalInstructions(attach?: string, helper?: boolean): string[] {
+	const lines = helper ? ["Herdr lists it as a helper under this session in the Agents sidebar."] : [];
 	if (attach) lines.push(`Attach from a separate shell: ${attach}`);
 	return lines;
 }
@@ -32,41 +32,17 @@ function piInvocation(args: string[]): { command: string; args: string[] } {
 	return generic ? { command: "pi", args } : { command: process.execPath, args };
 }
 
-async function viewerSpace(pi: ExtensionAPI): Promise<string | undefined> {
-	const parent = process.env.HC_TERMINAL_ID;
-	if (!parent) return;
-	try {
-		const result = await pi.exec("hc", ["get", "--json", parent], { timeout: 3000 });
-		const labels = JSON.parse(result.stdout).labels;
-		return labels?.["herdr.space"] ?? labels?.["pi.viewer-space"];
-	} catch {
-		return undefined;
-	}
-}
-
-// Closing a Herdr pane kills its terminal, even with --outlive-parent. Only the viewer gets a pane.
-async function showViewer(pi: ExtensionAPI, space: string, cwd: string, worker: string, title: string, ctx: ExtensionContext): Promise<string | undefined> {
-	try {
-		const tab = { space, folder: cwd, name: `View: ${title}`, argv: ["hc", "attach", worker], focus: false };
-		const result = await pi.exec("herdr-app", ["do", "tab.new", JSON.stringify(tab)], { timeout: 5000 });
-		const viewer = result.code === 0 && JSON.parse(result.stdout).terminal;
-		if (viewer) return viewer;
-	} catch {}
-	ctx.ui.notify(`Could not open a Herdr viewer. Run in a separate shell: hc attach ${worker}`, "warning");
-}
-
 export interface LaunchOptions {
 	args: readonly string[];
 	signal?: AbortSignal;
 	cwd?: string;
-	title?: string;
 	prefix?: string;
 }
 
 export async function launchTerminal(pi: ExtensionAPI, ctx: ExtensionContext, reservation: string, options: LaunchOptions) {
-	const { signal, cwd = ctx.cwd, title, prefix = "pi" } = options;
+	const { signal, cwd = ctx.cwd, prefix = "pi" } = options;
 	const herdr = !!process.env.HC_TERMINAL_ID;
-	const name = `${prefix}-${herdr ? "worker-" : ""}${randomBytes(6).toString("hex")}`;
+	const name = `${prefix}-${randomBytes(6).toString("hex")}`;
 	const attach = herdr ? `hc attach ${name}` : `tmux attach -t ${name}`;
 	signal?.throwIfAborted();
 	const args = ["--agent-dir", getAgentDir(), ...options.args];
@@ -76,16 +52,15 @@ export async function launchTerminal(pi: ExtensionAPI, ctx: ExtensionContext, re
 	// A long-lived tmux server may have inherited a different terminal's Herdr identity.
 	const command = ["/usr/bin/env", ...(herdr ? [] : ["-u", "HC_TERMINAL_ID"]), `${HOLD_ENV}=${reservation}`, invocation.command, ...invocation.args];
 	const launcher = herdr ? "hc" : "tmux";
-	const space = await viewerSpace(pi);
-	const labels = space ? ["--label", `pi.viewer-space=${space}`] : [];
+	// hc makes it a child of this terminal: Herdr lists it under this session, without a pane of its own.
+	// --no-notify: hc would type its notes about the child into this Pi, and the mailbox already delivers replies.
 	const flags = herdr
-		? ["run", "--bg", "--no-parent", ...labels, "--name", name, "--cwd", cwd, "--"]
+		? ["run", "--bg", "--no-notify", "--name", name, "--cwd", cwd, "--"]
 		: ["new-session", "-d", "-s", name, "-c", cwd, "--"];
 	const result = await pi.exec(launcher, [...flags, ...command], { cwd, signal, timeout: 15000 });
 	if (result.code !== 0) throw new Error(`${launcher} launch failed: ${result.stderr.trim() || result.stdout.trim() || result.code}`);
 
-	const viewer = space ? await showViewer(pi, space, cwd, name, title || name, ctx) : undefined;
-	return { attach, viewer };
+	return { attach, helper: herdr };
 }
 
 // What a headless turn ended with. Only the last assistant message of a settled run is a reply.

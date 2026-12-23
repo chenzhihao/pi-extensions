@@ -24,7 +24,7 @@ For example, ask Pi:
 
 Pi starts the worker with `session_start` and returns the session ID and an attach command.
 Run that command in a separate terminal to join the running worker.
-In Herdr, closing the **View:** tab leaves the worker running.
+In Herdr, the worker has no tab of its own: it is listed under the session that started it in the Agents sidebar, and ends when that session's tab is closed.
 In tmux, detach with `Ctrl-b d`.
 
 Either session can use `session_send` to send the other a message.

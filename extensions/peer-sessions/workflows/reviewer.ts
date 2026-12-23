@@ -126,15 +126,15 @@ export function registerReviewer(pi: ExtensionAPI, mailbox: Mailbox) {
 			const details = { session, verdict: "NONE" as Verdict | "PENDING", model: params.model ?? "" };
 
 			if (ctx.hasUI) {
-				const { attach, viewer } = await openSession(pi, ctx, session, { args, signal, prefix: "review" });
+				const { attach, helper } = await openSession(pi, ctx, session, { args, signal, prefix: "review" });
 				mailbox.post(session, self, params.message);
 				details.verdict = "PENDING";
 				const text = [
 					`reviewer session: ${session} is open in another terminal; the message was delivered there`,
-					...terminalInstructions(attach, viewer),
+					...terminalInstructions(attach, helper),
 					"verdict: pending, the answer arrives as a message from that session",
 				].join("\n");
-				return { content: [{ type: "text", text }], details: { ...details, attach, viewer } };
+				return { content: [{ type: "text", text }], details: { ...details, attach, helper } };
 			}
 
 			const turnHold = claim(session, "turn");
