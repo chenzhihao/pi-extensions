@@ -9,10 +9,13 @@ Follow the [installation guide](../../README.md#install) and configure a model i
 The extension requires `node:sqlite` and a Unix-like system with `ps` and `/usr/bin/env`.
 Tested on macOS with Pi 1.10.0.
 
-For interactive workers:
+Interactive workers and reviewers need a terminal host:
 
 - Inside Herdr, make sure `hc` is on your `PATH`.
-- In other terminals, including standalone Ghostty and iTerm2, install `tmux` (on macOS, `brew install tmux`).
+- **Everywhere else, `tmux` is required**, including standalone Ghostty and iTerm2 (on macOS, `brew install tmux`).
+  Without it, `session_start` and `/peer-review` fail with `tmux launch failed`.
+
+Only print mode (`pi -p`) needs neither: the reviewer runs without a terminal.
 
 Type `/peer-review` in Pi and check that the command appears in autocomplete.
 
