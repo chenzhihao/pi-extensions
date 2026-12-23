@@ -40,3 +40,15 @@ Set these environment variables before you start Pi:
 - No recap is generated when you resume an old session; type `/recap`.
 - The recap is a separate model request with the serialized conversation (its last 60,000 characters), so it does not reuse the session's prompt cache.
   With `PI_RECAP_MODEL` set to a model of another provider, that provider receives the conversation.
+
+## Run the tests
+
+In a clone of this repository:
+
+```sh
+npm install
+npm test
+```
+
+`npm install` fetches the Pi packages that the tests import.
+Installing the extension does not need it.

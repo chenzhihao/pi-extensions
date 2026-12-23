@@ -5,6 +5,9 @@
   "description": "A collection of extensions for the Pi coding agent",
   "keywords": ["pi-package"],
   "files": ["extensions/"],
+  "scripts": {
+    "test": "node --test"
+  },
   "pi": {
     "extensions": ["extensions/*/index.ts"]
   },
