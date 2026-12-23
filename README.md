@@ -7,6 +7,7 @@ Each extension has its own directory, entry point and usage guide.
 
 - [Peer sessions](extensions/peer-sessions/) lets you start attachable workers, send messages between sessions and run multi-round reviews with `/peer-review`.
   Interactive workers need Herdr or, in any other terminal, tmux.
+- [Session recap](extensions/session-recap/) shows a one-line recap of the session when you come back to the terminal, and on demand with `/recap`.
 
 ## Install
 
